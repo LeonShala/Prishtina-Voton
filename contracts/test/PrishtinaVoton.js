@@ -118,6 +118,13 @@ describe("PrishtinaVoton", function () {
       ).to.be.revertedWith("Numri i pergjigjeve nuk perputhet");
     });
 
+    it("zyrtari nuk mund te verifikohet si banor", async function () {
+      const { contract, official } = await loadFixture(deployFixture);
+      await expect(
+        contract.verifyResident(official.address, DARDANIA)
+      ).to.be.revertedWith("Zyrtari nuk mund te jete banor");
+    });
+
     it("nuk lejon verifikimin e dyfishte", async function () {
       const { contract, banoriDardani } = await loadFixture(deployFixture);
       await expect(

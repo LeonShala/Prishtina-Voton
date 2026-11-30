@@ -92,6 +92,7 @@ const MESSAGES = {
   "Votimi nuk ekziston": "Ky votim nuk ekziston.",
   "Vetem zyrtari i komunes": "Vetëm zyrtari i komunës mund ta bëjë këtë veprim.",
   "Banori eshte verifikuar tashme": "Ky banor është verifikuar tashmë në blockchain.",
+  "Zyrtari nuk mund te jete banor": "Zyrtari i komunës nuk mund të verifikohet si banor.",
   "Opsion i pavlefshem": "Një nga përgjigjet është e pavlefshme.",
   "Numri i pergjigjeve nuk perputhet": "Duhet t'u përgjigjeni të gjitha pyetjeve.",
 };

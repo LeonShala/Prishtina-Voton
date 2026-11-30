@@ -60,7 +60,8 @@ Kjo e publikon kontratën dhe e kopjon ABI-në + adresën te `frontend/src/abi/`
 ```bash
 cd ../backend
 npm install
-npm run seed        # fut 62 lagjet në databazë
+npm run seed        # fut 62 lagjet në databazë (vetëm herën e parë)
+npm run sync        # rikthen banorët e aprovuar dhe votimet në kontratë
 npm run dev         # serveri: http://localhost:5000
 ```
 
@@ -86,7 +87,7 @@ npm run dev         # faqja: http://localhost:5173
 
 > Këto janë llogari testimi publike të Hardhat-it. **Mos dërgo kurrë para të vërteta në to.**
 
-> Kur e ndal dhe e rindez `npm run node`, blockchain-i lokal fillon nga zero: duhet ta publikosh sërish kontratën (`npm run deploy:local`), dhe banorët e votimet e vjetra në MongoDB nuk përputhen më. Për demo të pastër, fshiji koleksionet `residents` dhe `ballots` në Atlas. Në MetaMask: **Settings → Advanced → Clear activity tab data**.
+> Kur e ndal dhe e rindez `npm run node`, blockchain-i lokal fillon nga zero. `npm run sync` i rikthen automatikisht në kontratën e re banorët e aprovuar dhe votimet nga MongoDB, kështu që asgjë s'fshihet. Votat e vjetra janë vetëm në blockchain, prandaj pas rinisjes së tij nisin nga zero. Në MetaMask: **Settings → Advanced → Clear activity tab data**.
 
 ## Rrjedha e demos
 

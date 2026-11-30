@@ -13,6 +13,9 @@ router.post("/", async (req, res) => {
   if (!isAddress(walletAddress || "")) {
     return res.status(400).json({ error: "Adresa e portofolit eshte e pavlefshme" });
   }
+  if (walletAddress.toLowerCase() === (process.env.OFFICIAL_ADDRESS || "").toLowerCase()) {
+    return res.status(400).json({ error: "Zyrtari i komunës nuk mund të regjistrohet si banor" });
+  }
   const neighborhood = await Neighborhood.findOne({ code: Number(neighborhoodCode) });
   if (!neighborhood) {
     return res.status(400).json({ error: "Lagjja nuk ekziston" });

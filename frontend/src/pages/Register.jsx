@@ -15,7 +15,7 @@ const STATUS_TEXT = {
 
 export default function Register() {
   useTitle("Regjistrohu");
-  const { account, resident, refreshResident } = useWallet();
+  const { account, resident, refreshResident, isOfficial } = useWallet();
   const [neighborhoods, setNeighborhoods] = useState([]);
   const [form, setForm] = useState({ firstName: "", lastName: "", personalNumber: "", email: "", neighborhoodCode: "" });
   const [loading, setLoading] = useState(false);
@@ -55,7 +55,18 @@ export default function Register() {
 
       <div className="mx-auto grid max-w-6xl gap-8 px-4 py-10 sm:px-6 lg:grid-cols-[1fr_320px]">
         <Card>
-          {!account ? (
+          {isOfficial ? (
+            <div className="py-6">
+              <h2 className="display-medium text-xl">Je i kyçur si zyrtar i komunës</h2>
+              <p className="mt-3 text-ink/75">
+                Zyrtari aprovon banorët dhe krijon votimet, por nuk regjistrohet si banor. Për të regjistruar një
+                qytetar, kalo në MetaMask te llogaria e tij.
+              </p>
+              <Link to="/komuna" className="mt-5 inline-block font-bold text-brand-700 underline underline-offset-4">
+                Hap Panelin e Komunës
+              </Link>
+            </div>
+          ) : !account ? (
             <div className="py-8 text-center">
               <h2 className="display-medium text-xl">Lidh portofolin për të filluar</h2>
               <p className="mx-auto mt-2 max-w-md text-sm text-ink/70">

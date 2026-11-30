@@ -8,6 +8,7 @@ import OpenBallot from "../components/OpenBallot";
 import UnderTheHood from "../components/UnderTheHood";
 import Faq from "../components/Faq";
 import useTitle from "../lib/useTitle";
+import { useWallet } from "../context/WalletContext";
 
 // Pyetjet e shembullit: 2 po/jo + 1 me opsione
 const SAMPLE = {
@@ -43,6 +44,7 @@ const rules = [
 
 export default function Home() {
   useTitle(null);
+  const { isOfficial } = useWallet();
   const [latest, setLatest] = useState(null);
   const [stats, setStats] = useState(null);
 
@@ -89,8 +91,11 @@ export default function Home() {
               <Link to="/votimet" className="rounded-[3px] bg-brand-700 px-6 py-3 text-[17px] font-bold text-white hover:bg-brand-900">
                 Shiko votimet
               </Link>
-              <Link to="/regjistrohu" className="text-[17px] font-bold text-ink underline decoration-accent-400 decoration-[3px] underline-offset-4 hover:decoration-ink">
-                Regjistrohu si banor
+              <Link
+                to={isOfficial ? "/komuna" : "/regjistrohu"}
+                className="text-[17px] font-bold text-ink underline decoration-accent-400 decoration-[3px] underline-offset-4 hover:decoration-ink"
+              >
+                {isOfficial ? "Hap Panelin e Komunës" : "Regjistrohu si banor"}
               </Link>
             </div>
             {stats && (

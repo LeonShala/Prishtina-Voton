@@ -64,6 +64,7 @@ contract PrishtinaVoton {
     /// @notice Zyrtari e verifikon banorin pasi e aprovon ne panel (hapi 2-3 i rrjedhes)
     function verifyResident(address resident, uint8 neighborhood) external onlyOfficial {
         require(resident != address(0), "Adrese e pavlefshme");
+        require(resident != official, "Zyrtari nuk mund te jete banor");
         require(!residents[resident].verified, "Banori eshte verifikuar tashme");
 
         residents[resident] = Resident({verified: true, neighborhood: neighborhood});

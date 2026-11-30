@@ -17,7 +17,7 @@ const REFRESH_MS = 5000; // rezultatet rifreskohen live
 export default function BallotDetail() {
   const { chainId } = useParams();
   const id = Number(chainId);
-  const { account, resident, connect } = useWallet();
+  const { account, resident, connect, isOfficial } = useWallet();
 
   const [ballot, setBallot] = useState(null);
   const [neighborhoods, setNeighborhoods] = useState([]);
@@ -113,6 +113,12 @@ export default function BallotDetail() {
         <Button onClick={connect}>Lidh portofolin</Button>
         <span className="text-ink/70">për të votuar</span>
       </div>
+    );
+  } else if (isOfficial) {
+    votePanel = (
+      <Alert type="info">
+        Je i kyçur si zyrtar. Zyrtari i menaxhon votimet, por s'voton. Për të votuar, kalo te llogaria e një banori.
+      </Alert>
     );
   } else if (hasVoted) {
     votePanel = <Alert type="success">Ke votuar tashmë në këtë votim.</Alert>;

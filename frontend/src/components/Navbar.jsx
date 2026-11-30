@@ -13,12 +13,18 @@ export default function Navbar() {
   const [open, setOpen] = useState(false);
   const { isOfficial, error } = useWallet();
 
-  const links = [
-    { to: "/votimet", label: "Votimet" },
-    { to: "/regjistrohu", label: "Regjistrohu" },
-    { to: "/verifiko", label: "Verifiko votën" },
-    ...(isOfficial ? [{ to: "/komuna", label: "Paneli i Komunës" }] : []),
-  ];
+  // Zyrtari menaxhon votimet; qytetari regjistrohet dhe voton
+  const links = isOfficial
+    ? [
+        { to: "/komuna", label: "Paneli i Komunës" },
+        { to: "/votimet", label: "Votimet" },
+        { to: "/verifiko", label: "Verifiko votën" },
+      ]
+    : [
+        { to: "/votimet", label: "Votimet" },
+        { to: "/regjistrohu", label: "Regjistrohu" },
+        { to: "/verifiko", label: "Verifiko votën" },
+      ];
 
   return (
     <header className="sticky top-0 z-30 border-b border-rule bg-paper">
