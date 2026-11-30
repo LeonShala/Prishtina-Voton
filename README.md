@@ -9,7 +9,7 @@ Banori regjistrohet → zyrtari i komunës e verifikon në blockchain → banori
 | Pjesa | Teknologjia |
 | --- | --- |
 | Smart contract | Solidity 0.8, Hardhat |
-| Blockchain | Polygon (zhvillimi në Amoy testnet, publikimi në mainnet) |
+| Blockchain | Hardhat (blockchain lokal për demon). Kontrata është gati për Polygon Amoy dhe mainnet, por nuk është publikuar atje. |
 | Backend | Node.js, Express 5, Mongoose, MongoDB Atlas |
 | Frontend | React 19, Vite, Tailwind CSS 4, React Router |
 | Lidhja me blockchain | ethers.js v6 + ABI, MetaMask |
@@ -25,7 +25,7 @@ Prishtina-Voton/
 
 ## Ku ruhet çfarë
 
-| Polygon (kontrata) | MongoDB |
+| Blockchain (kontrata) | MongoDB |
 | --- | --- |
 | Adresat e verifikuara dhe kodi i lagjes | Emri, numri personal, email-i |
 | Struktura e votimit dhe afati | Titulli, përshkrimi, teksti i pyetjeve |
@@ -98,7 +98,7 @@ npm run dev         # faqja: http://localhost:5173
 5. Provo të votosh sërish: kontrata e refuzon ("Keni votuar tashmë")
 6. *Verifiko votën* me kodin e transaksionit
 
-## Publikimi në Polygon Amoy / mainnet
+## Publikimi në Polygon (opsional, ende i pabërë)
 
 1. Kopjo `contracts/.env.example` si `contracts/.env` dhe plotëso URL-të nga Alchemy dhe `PRIVATE_KEY` të llogarisë së zyrtarit.
 2. Merr POL testimi nga [faucet.polygon.technology](https://faucet.polygon.technology) (për Amoy).
