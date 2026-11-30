@@ -1,116 +1,123 @@
 # Prishtina Voton
 
-Votim konsultativ komunal në blockchain për banorët e Prishtinës.
+Platformë web ku banorët e Komunës së Prishtinës votojnë në votime konsultative të komunës. Votat ruhen dhe numërohen nga një smart contract në blockchain, kështu që askush, as komuna, nuk mund t'i ndryshojë.
 
-Banori regjistrohet → zyrtari i komunës e verifikon në blockchain → banori voton në 3 pyetje (2 po/jo + 1 me opsione) → rezultatet dhe pjesëmarrja sipas lagjeve lexohen live nga kontrata.
+## Çfarë bën projekti
+
+- Banorët regjistrohen me të dhënat e tyre dhe lagjen ku jetojnë (62 lagje dhe fshatra të Prishtinës)
+- Zyrtari i komunës i aprovon banorët dhe krijon votime me pyetje po/jo ose me disa opsione
+- Banorët e aprovuar votojnë me portofolin MetaMask, një herë për secilin votim
+- Rezultatet, votat e fundit dhe pjesëmarrja sipas lagjeve shfaqen live, direkt nga blockchain-i
+- Çdo banor mund ta verifikojë që vota e tij është numëruar, me kodin e transaksionit
+
+## Si funksionon
+
+Projekti ka dy role:
+
+| Roli | Çfarë bën | Çfarë nuk bën |
+| --- | --- | --- |
+| **Zyrtari i komunës** | Aprovon ose refuzon banorët, krijon votimet | Nuk voton, nuk regjistrohet si banor, nuk mund t'i ndryshojë votat |
+| **Qytetari** | Regjistrohet, voton, verifikon votën | Nuk voton dy herë, nuk voton pa u aprovuar |
+
+Rrjedha e një vote:
+
+1. Qytetari regjistrohet në faqe dhe kërkesa ruhet në databazë
+2. Zyrtari e aprovon dhe adresa e qytetarit shënohet në smart contract
+3. Zyrtari krijon një votim
+4. Qytetari voton dhe e konfirmon në MetaMask
+5. Smart contract-i kontrollon rregullat dhe e regjistron votën
+6. Rezultatet përditësohen për të gjithë
+
+Smart contract-i e pranon votën vetëm nëse:
+
+- qytetari është i verifikuar nga komuna
+- votimi është i hapur (brenda afatit)
+- qytetari nuk ka votuar më parë në atë votim
+
+### Ku ruhet çfarë
+
+| Blockchain (smart contract) | Databaza (MongoDB) |
+| --- | --- |
+| Adresa e portofolit dhe lagjja e banorit | Emri, mbiemri, numri personal, email-i |
+| Struktura e votimit dhe afati | Titulli, përshkrimi dhe teksti i pyetjeve |
+| Votat dhe numërimi i tyre | Statusi i kërkesës për regjistrim |
+
+Të dhënat personale nuk shkojnë kurrë në blockchain. Votat nuk ruhen kurrë në databazë. Struktura e databazës është e përshkruar te [backend/DATABASE.md](backend/DATABASE.md).
 
 ## Teknologjitë
 
 | Pjesa | Teknologjia |
 | --- | --- |
-| Smart contract | Solidity 0.8, Hardhat |
-| Blockchain | Hardhat (blockchain lokal për demon). Kontrata është gati për Polygon Amoy dhe mainnet, por nuk është publikuar atje. |
-| Backend | Node.js, Express 5, Mongoose, MongoDB Atlas |
-| Frontend | React 19, Vite, Tailwind CSS 4, React Router |
-| Lidhja me blockchain | ethers.js v6 + ABI, MetaMask |
+| Smart contract | Solidity, Hardhat |
+| Backend | Node.js, Express, Mongoose, MongoDB Atlas |
+| Frontend | React, Vite, Tailwind CSS |
+| Lidhja me blockchain | ethers.js, ABI, MetaMask |
 
 ## Struktura
 
 ```
 Prishtina-Voton/
-├── contracts/   Smart contract-i, testet, skripti i deploy-it (Hardhat)
-├── backend/     API (Express) + MongoDB: banorët, votimet, lagjet
-└── frontend/    Faqja web (React + Vite + Tailwind)
+├── contracts/   Smart contract-i (PrishtinaVoton.sol), testet dhe publikimi
+├── backend/     Serveri dhe databaza: banorët, votimet, lagjet
+└── frontend/    Faqja web
 ```
 
-## Ku ruhet çfarë
+## Si ta ndezësh
 
-| Blockchain (kontrata) | MongoDB |
-| --- | --- |
-| Adresat e verifikuara dhe kodi i lagjes | Emri, numri personal, email-i |
-| Struktura e votimit dhe afati | Titulli, përshkrimi, teksti i pyetjeve |
-| Votat dhe numërimi | Statusi i kërkesës për regjistrim |
-| Pjesëmarrja sipas lagjes | 62 lagjet dhe fshatrat e Prishtinës |
+**Herën e parë:** te secila nga dosjet `contracts`, `backend` dhe `frontend` ekzekuto `npm install`. Te `backend`, kopjo `.env.example` si `.env`, vendos lidhjen me MongoDB dhe ekzekuto `npm run seed` (fut lagjet në databazë).
 
-## Si ta ndezësh lokalisht (Windows)
+**Çdo herë:** kliko dy herë `nis-projektin.bat`. Hapen tre dritare (blockchain-i, serveri dhe faqja) dhe pas rreth një minute hapet faqja te `http://localhost:5173`.
 
-Duhen **tre terminale** në VS Code (butoni **+** te paneli i terminalit).
+Pa skedarin, me tre terminale:
 
-### 1. Blockchain-i lokal dhe kontrata
-
-Terminali 1:
 ```bash
+# 1. Blockchain-i
 cd contracts
-npm install
-npm test            # duhet: 11 passing
-npm run node        # blockchain-i lokal; LËRE TË HAPUR
-```
+npm run node
 
-Terminali 2:
-```bash
+# 2. Smart contract-i dhe serveri
 cd contracts
 npm run deploy:local
-```
-Kjo e publikon kontratën dhe e kopjon ABI-në + adresën te `frontend/src/abi/` dhe `backend/abi/`.
-
-### 2. Backend-i
-
-1. Kopjo `backend/.env.example` si `backend/.env` dhe vendos `MONGODB_URI` nga MongoDB Atlas.
-2. Terminali 2:
-```bash
 cd ../backend
-npm install
-npm run seed        # fut 62 lagjet në databazë (vetëm herën e parë)
-npm run sync        # rikthen banorët e aprovuar dhe votimet në kontratë
-npm run dev         # serveri: http://localhost:5000
-```
+npm run sync
+npm run dev
 
-### 3. Frontend-i
-
-Terminali 3:
-```bash
+# 3. Faqja
 cd frontend
-npm install
-npm run dev         # faqja: http://localhost:5173
+npm run dev
 ```
 
-### 4. MetaMask me blockchain-in lokal
+**MetaMask:** shto rrjetin `Hardhat (lokal)` (RPC `http://127.0.0.1:8545`, Chain ID `31337`). Faqja e shton vetë kur klikon "Lidh portofolin". Pastaj importo llogaritë e testimit që shfaq dritarja e blockchain-it: llogaria `#0` është zyrtari i komunës, të tjerat përdoren si qytetarë.
 
-1. Në MetaMask: **Add network → Add a network manually**
-   - Network name: `Hardhat Local`
-   - RPC URL: `http://127.0.0.1:8545`
-   - Chain ID: `31337`
-   - Currency symbol: `ETH`
-2. **Import account** me çelësat privatë që shfaq `npm run node`:
-   - **Account #0** = zyrtari i komunës (ai që publikoi kontratën)
-   - **Account #1, #2…** = banorët për demo
+## Si ta përdorësh
 
-> Këto janë llogari testimi publike të Hardhat-it. **Mos dërgo kurrë para të vërteta në to.**
+### Si qytetar
 
-> Kur e ndal dhe e rindez `npm run node`, blockchain-i lokal fillon nga zero. `npm run sync` i rikthen automatikisht në kontratën e re banorët e aprovuar dhe votimet nga MongoDB, kështu që asgjë s'fshihet. Votat e vjetra janë vetëm në blockchain, prandaj pas rinisjes së tij nisin nga zero. Në MetaMask: **Settings → Advanced → Clear activity tab data**.
+1. Kliko **Lidh portofolin** dhe zgjidh llogarinë tënde në MetaMask
+2. Hap **Regjistrohu**, plotëso emrin, numrin personal, email-in dhe lagjen, pastaj **Dërgo kërkesën**
+3. Prit që zyrtari ta aprovojë kërkesën. Te **Regjistrohu** do të shfaqet "Jeni banor i verifikuar".
+4. Hap **Votimet**, zgjidh një votim të hapur, shëno përgjigjet dhe kliko **Hidhe votën**
+5. Konfirmo në MetaMask. Pas konfirmimit shfaqet vula "VOTUAR" dhe kodi i transaksionit.
+6. Te **Verifiko votën** fut kodin e transaksionit për të parë që vota është numëruar
 
-## Rrjedha e demos
+### Si zyrtar i komunës
 
-1. Me **Account #1**: *Regjistrohu* → plotëso formën
-2. Me **Account #0**: *Paneli i Komunës* → *Hyr si zyrtar* → *Aprovo* banorin
-3. Me **Account #0**: *Krijo votim* (pyetjet janë të parambushura)
-4. Me **Account #1**: *Votimet* → hap votimin → *Voto*
-5. Provo të votosh sërish: kontrata e refuzon ("Keni votuar tashmë")
-6. *Verifiko votën* me kodin e transaksionit
+1. Lidh portofolin me llogarinë e zyrtarit. Lart shfaqet etiketa **Zyrtar**.
+2. Hap **Paneli i Komunës** dhe kliko **Hyr si zyrtar** (nënshkrim falas në MetaMask)
+3. Te **Kërkesat e banorëve**, kliko **Aprovo** ose **Refuzo** për secilin banor
+4. Te **Krijo votim**, shkruaj titullin, pyetjet dhe afatin, pastaj **Krijo votimin**
 
-## Publikimi në Polygon (opsional, ende i pabërë)
+## Testet
 
-1. Kopjo `contracts/.env.example` si `contracts/.env` dhe plotëso URL-të nga Alchemy dhe `PRIVATE_KEY` të llogarisë së zyrtarit.
-2. Merr POL testimi nga [faucet.polygon.technology](https://faucet.polygon.technology) (për Amoy).
-3. ```bash
-   cd contracts
-   npm run deploy:amoy        # ose: npm run deploy:polygon
-   ```
-4. Në `backend/.env` vendos `OFFICIAL_ADDRESS` = adresa e llogarisë që e publikoi.
-5. Në `frontend/.env` vendos `VITE_RPC_URL` = URL-ja e Alchemy-t për të njëjtin rrjet.
+```bash
+cd contracts
+npm test
+```
+
+Testet kontrollojnë që smart contract-i refuzon banorin e paverifikuar, votën e dytë, votën jashtë afatit, përgjigjet e pavlefshme dhe zyrtarin si banor.
 
 ## Siguria
 
-- Skedarët `.env` nuk ngarkohen në GitHub (janë në `.gitignore`).
-- Çelësi privat i zyrtarit nuk ndahet me askënd.
-- Kontrata refuzon: banorin e paverifikuar, votën e dytë, votën jashtë afatit dhe përgjigjet e pavlefshme.
+- Lidhja me databazën dhe çelësat ruhen te skedarët `.env`, që nuk ngarkohen në GitHub
+- Vetëm zyrtari mund të aprovojë banorë dhe të krijojë votime, si në smart contract, ashtu edhe në server
+- Askush nuk mund t'i ndryshojë apo fshijë votat pasi janë regjistruar
