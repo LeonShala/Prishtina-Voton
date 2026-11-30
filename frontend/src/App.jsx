@@ -9,6 +9,8 @@ import BallotDetail from "./pages/BallotDetail";
 import Verify from "./pages/Verify";
 import Admin from "./pages/Admin";
 import NotFound from "./pages/NotFound";
+import Privacy from "./pages/Privacy";
+import PrivacyNotice from "./components/PrivacyNotice";
 
 export default function App() {
   return (
@@ -23,10 +25,12 @@ export default function App() {
           <Route path="/votimet/:chainId" element={<BallotDetail />} />
           <Route path="/verifiko" element={<Verify />} />
           <Route path="/komuna" element={<Admin />} />
+          <Route path="/privatesia" element={<Privacy />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
       </main>
       <Footer />
+      <PrivacyNotice />
     </div>
   );
 }

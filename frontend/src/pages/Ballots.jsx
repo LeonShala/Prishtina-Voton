@@ -1,41 +1,72 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { api } from "../lib/api";
+import { contractReady, readContract } from "../lib/contract";
+import { shortRemaining } from "../lib/time";
 import { ballotStatus, formatDate } from "../lib/format";
 import { Alert, PageHeader, Spinner, StatusBadge } from "../components/ui";
+import useTitle from "../lib/useTitle";
 
 const FILTERS = [
   { key: "all", label: "Të gjitha" },
-  { key: "open", label: "Aktive" },
+  { key: "open", label: "Të hapura" },
   { key: "upcoming", label: "Së shpejti" },
   { key: "closed", label: "Të mbyllura" },
 ];
 
 export default function Ballots() {
+  useTitle("Votimet");
   const [ballots, setBallots] = useState(null);
   const [filter, setFilter] = useState("all");
   const [error, setError] = useState("");
 
+  const [voters, setVoters] = useState({});
+
   useEffect(() => {
-    api.ballots().then(setBallots).catch((e) => setError(e.message));
+    api
+      .ballots()
+      .then(async (list) => {
+        setBallots(list);
+        if (!contractReady) return;
+        const contract = readContract();
+        const entries = await Promise.all(
+          list.map((b) =>
+            contract
+              .getBallot(b.chainId)
+              .then((r) => [b.chainId, Number(r[3])])
+              .catch(() => [b.chainId, null])
+          )
+        );
+        setVoters(Object.fromEntries(entries));
+      })
+      .catch((e) => setError(e.message));
   }, []);
+
+  const timing = (b) => {
+    const status = ballotStatus(b.start, b.end);
+    if (status === "open") return `mbyllet pas ${shortRemaining(b.end)}`;
+    if (status === "upcoming") return `hapet më ${formatDate(b.start)}`;
+    return `u mbyll më ${formatDate(b.end)}`;
+  };
 
   const list = (ballots || []).filter((b) => filter === "all" || ballotStatus(b.start, b.end) === filter);
 
   return (
     <>
-      <PageHeader eyebrow="Votimet" title="Votimet e Komunës së Prishtinës">
-        Votime konsultative për vendimet që prekin qytetin. Çdo votë ruhet në blockchain.
+      <PageHeader title="Votimet e komunës">
+        Pyetjet që Komuna e Prishtinës ua ka shtruar banorëve. Hape një votim për të votuar ose për të parë rezultatet.
       </PageHeader>
 
       <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
-        <div className="mb-6 flex flex-wrap gap-2">
+        <div className="mb-8 flex flex-wrap gap-6" role="tablist">
           {FILTERS.map((f) => (
             <button
               key={f.key}
+              role="tab"
+              aria-selected={filter === f.key}
               onClick={() => setFilter(f.key)}
-              className={`rounded-full px-4 py-1.5 text-sm font-medium ${
-                filter === f.key ? "bg-brand-700 text-white" : "bg-white text-slate-600 ring-1 ring-slate-200 hover:bg-slate-50"
+              className={`border-b-[3px] pb-1 text-[15px] font-bold ${
+                filter === f.key ? "border-accent-400 text-ink" : "border-transparent text-ink/60 hover:text-ink"
               }`}
             >
               {f.label}
@@ -46,39 +77,37 @@ export default function Ballots() {
         {error && <Alert type="error">{error}</Alert>}
         {!ballots && !error && <Spinner />}
         {ballots && list.length === 0 && (
-          <div className="rounded-2xl border border-dashed border-slate-300 p-12 text-center text-slate-500">
-            Nuk ka votime në këtë kategori.
-          </div>
+          <p className="border-2 border-dashed border-rule bg-paper p-10 text-center text-ink/70">
+            {ballots.length === 0
+              ? "Komuna s'ka hapur ende asnjë votim. Kur të hapet i pari, do ta gjesh këtu."
+              : "S'ka votime në këtë kategori."}
+          </p>
         )}
 
-        <div className="grid gap-6 md:grid-cols-2">
+        {list.length > 0 && (
+        <ul className="divide-y-2 divide-ink border-y-2 border-ink bg-paper">
           {list.map((b) => (
-            <Link
-              key={b.chainId}
-              to={`/votimet/${b.chainId}`}
-              className="group overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition hover:-translate-y-0.5 hover:shadow-md"
-            >
-              {b.imageUrl ? (
-                <img src={b.imageUrl} alt="" className="h-44 w-full object-cover" />
-              ) : (
-                <div className="flex h-44 items-center justify-center bg-gradient-to-br from-brand-700 to-brand-900 text-5xl font-extrabold text-white/20">
-                  #{b.chainId}
+            <li key={b.chainId}>
+              <Link to={`/votimet/${b.chainId}`} className="group grid gap-4 p-6 hover:bg-desk sm:grid-cols-[5rem_1fr_auto] sm:items-center">
+                <span className="display text-4xl text-brand-700">{String(b.chainId + 1).padStart(2, "0")}</span>
+                <div>
+                  <h2 className="text-xl font-bold group-hover:underline">{b.title}</h2>
+                  <p className="mt-1 text-[15px] text-ink/65">
+                    {b.questions.length} pyetje, {timing(b)}
+                    {voters[b.chainId] != null && (
+                      <>
+                        , <span className="font-bold text-ink">{voters[b.chainId]}</span>{" "}
+                        votues
+                      </>
+                    )}
+                  </p>
                 </div>
-              )}
-              <div className="p-6">
-                <div className="flex items-center justify-between gap-3">
-                  <StatusBadge status={ballotStatus(b.start, b.end)} />
-                  <span className="text-xs text-slate-500">{b.questions.length} pyetje</span>
-                </div>
-                <h3 className="mt-3 text-lg font-bold text-brand-900 group-hover:text-brand-700">{b.title}</h3>
-                {b.description && <p className="mt-1 line-clamp-2 text-sm text-slate-600">{b.description}</p>}
-                <p className="mt-4 text-xs text-slate-500">
-                  {formatDate(b.start)} – {formatDate(b.end)}
-                </p>
-              </div>
-            </Link>
+                <StatusBadge status={ballotStatus(b.start, b.end)} />
+              </Link>
+            </li>
           ))}
-        </div>
+        </ul>
+        )}
       </div>
     </>
   );

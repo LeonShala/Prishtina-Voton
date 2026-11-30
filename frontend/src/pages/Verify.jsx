@@ -5,10 +5,12 @@ import { api } from "../lib/api";
 import { ABI, CONTRACT_ADDRESS, getReadProvider, txUrl } from "../lib/contract";
 import { formatDate, shortAddress } from "../lib/format";
 import { Alert, Button, Card, PageHeader, inputClass } from "../components/ui";
+import useTitle from "../lib/useTitle";
 
 const iface = new Interface(ABI);
 
 export default function Verify() {
+  useTitle("Verifiko votën");
   const [params] = useSearchParams();
   const [hash, setHash] = useState(params.get("tx") || "");
   const [result, setResult] = useState(null);
@@ -72,7 +74,7 @@ export default function Verify() {
 
   return (
     <>
-      <PageHeader eyebrow="Transparenca" title="Verifiko votën tënde">
+      <PageHeader title="Verifiko votën tënde">
         Fut kodin e transaksionit që more pas votimit. Sistemi e kërkon direkt në blockchain dhe të tregon që vota jote
         është numëruar.
       </PageHeader>
@@ -104,7 +106,7 @@ export default function Verify() {
           )}
 
           {result && (
-            <div className="mt-6 rounded-xl border border-emerald-200 bg-emerald-50 p-5">
+            <div className="mt-6 border border-emerald-200 bg-emerald-50 p-5">
               <p className="flex items-center gap-2 font-bold text-emerald-800">
                 <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="3">
                   <path d="M5 12.5l4.5 4.5L19 7.5" />
@@ -138,7 +140,7 @@ export default function Verify() {
               </dl>
               {txUrl(result.hash) && (
                 <a href={txUrl(result.hash)} target="_blank" rel="noreferrer" className="mt-4 inline-block text-sm font-semibold text-emerald-800 underline">
-                  Shiko në Polygonscan →
+                  Shiko në Polygonscan
                 </a>
               )}
               <p className="mt-4 text-xs text-emerald-700">

@@ -5,6 +5,7 @@ import { api } from "../lib/api";
 import { txUrl } from "../lib/contract";
 import { Alert, Button, Card, Field, PageHeader, TxLink, inputClass } from "../components/ui";
 import ConnectButton from "../components/ConnectButton";
+import useTitle from "../lib/useTitle";
 
 const STATUS_TEXT = {
   pending: { type: "warning", text: "Kërkesa juaj është në pritje. Zyrtari i komunës do ta shqyrtojë së shpejti." },
@@ -13,6 +14,7 @@ const STATUS_TEXT = {
 };
 
 export default function Register() {
+  useTitle("Regjistrohu");
   const { account, resident, refreshResident } = useWallet();
   const [neighborhoods, setNeighborhoods] = useState([]);
   const [form, setForm] = useState({ firstName: "", lastName: "", personalNumber: "", email: "", neighborhoodCode: "" });
@@ -47,7 +49,7 @@ export default function Register() {
 
   return (
     <>
-      <PageHeader eyebrow="Regjistrimi" title="Bëhu banor i verifikuar">
+      <PageHeader title="Bëhu banor i verifikuar">
         Regjistrohesh një herë, komuna të verifikon, dhe pastaj voton në çdo votim të qytetit.
       </PageHeader>
 
@@ -55,30 +57,30 @@ export default function Register() {
         <Card>
           {!account ? (
             <div className="py-8 text-center">
-              <h2 className="text-lg font-bold text-brand-900">Lidh portofolin për të filluar</h2>
-              <p className="mx-auto mt-2 max-w-md text-sm text-slate-600">
+              <h2 className="display-medium text-xl">Lidh portofolin për të filluar</h2>
+              <p className="mx-auto mt-2 max-w-md text-sm text-ink/70">
                 Adresa e portofolit MetaMask është identiteti yt në blockchain. Me të do të votosh.
               </p>
               <ConnectButton className="mt-5" />
             </div>
           ) : resident ? (
             <div className="space-y-4">
-              <h2 className="text-lg font-bold text-brand-900">
+              <h2 className="display-medium text-xl">
                 Mirë se erdhe, {resident.firstName} {resident.lastName}
               </h2>
               <Alert type={STATUS_TEXT[resident.status].type}>{STATUS_TEXT[resident.status].text}</Alert>
               <dl className="grid gap-3 text-sm sm:grid-cols-2">
                 <div>
-                  <dt className="text-slate-500">Lagjja</dt>
+                  <dt className="text-ink/60">Lagjja</dt>
                   <dd className="font-medium">{neighborhoodName(resident.neighborhoodCode)}</dd>
                 </div>
                 <div>
-                  <dt className="text-slate-500">Portofoli</dt>
+                  <dt className="text-ink/60">Portofoli</dt>
                   <dd className="break-all font-mono text-xs">{resident.walletAddress}</dd>
                 </div>
                 {resident.verifyTxHash && (
                   <div className="sm:col-span-2">
-                    <dt className="text-slate-500">Verifikimi në blockchain</dt>
+                    <dt className="text-ink/60">Verifikimi në blockchain</dt>
                     <dd>
                       <TxLink hash={resident.verifyTxHash} url={txUrl(resident.verifyTxHash)} />
                     </dd>
@@ -86,8 +88,8 @@ export default function Register() {
                 )}
               </dl>
               {resident.status === "approved" && (
-                <Link to="/votimet" className="inline-block font-semibold text-brand-700 hover:underline">
-                  Shko te votimet →
+                <Link to="/votimet" className="inline-block font-bold text-brand-700 underline underline-offset-4">
+                  Shko te votimet
                 </Link>
               )}
             </div>
@@ -138,7 +140,7 @@ export default function Register() {
                 </select>
               </Field>
               <Field label="Portofoli">
-                <input disabled className={`${inputClass} bg-slate-50 font-mono text-xs`} value={account} />
+                <input disabled className={`${inputClass} bg-desk font-mono text-xs`} value={account} />
               </Field>
 
               {error && <Alert type="error">{error}</Alert>}
@@ -152,20 +154,20 @@ export default function Register() {
 
         <aside className="space-y-4 text-sm">
           <Card>
-            <h3 className="font-bold text-brand-900">Ku ruhen të dhënat e mia?</h3>
-            <ul className="mt-3 space-y-2 text-slate-600">
+            <h3 className="font-bold">Ku ruhen të dhënat e mia?</h3>
+            <ul className="mt-3 space-y-2 text-ink/70">
               <li>
-                <span className="font-semibold text-slate-800">Në databazën e komunës:</span> emri, numri personal, email-i.
+                <span className="font-semibold text-ink">Në databazën e komunës:</span> emri, numri personal, email-i.
               </li>
               <li>
-                <span className="font-semibold text-slate-800">Në blockchain:</span> vetëm adresa e portofolit dhe kodi i
+                <span className="font-semibold text-ink">Në blockchain:</span> vetëm adresa e portofolit dhe kodi i
                 lagjes.
               </li>
             </ul>
           </Card>
           <Card>
-            <h3 className="font-bold text-brand-900">Pas regjistrimit</h3>
-            <p className="mt-2 text-slate-600">
+            <h3 className="font-bold">Pas regjistrimit</h3>
+            <p className="mt-2 text-ink/70">
               Zyrtari i komunës e shqyrton kërkesën. Pas aprovimit, adresa jote regjistrohet në kontratë dhe mund të
               votosh.
             </p>

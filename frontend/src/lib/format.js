@@ -22,9 +22,9 @@ export function ballotStatus(start, end) {
 }
 
 export const STATUS_LABELS = {
-  open: { text: "Aktiv", className: "bg-emerald-100 text-emerald-700" },
-  upcoming: { text: "Së shpejti", className: "bg-amber-100 text-amber-700" },
-  closed: { text: "Mbyllur", className: "bg-slate-200 text-slate-600" },
+  open: { text: "I hapur", className: "text-emerald-800", dot: "bg-emerald-600" },
+  upcoming: { text: "Hapet së shpejti", className: "text-ink/80", dot: "bg-accent-400" },
+  closed: { text: "I mbyllur", className: "text-ink/60", dot: "bg-ink/30" },
 };
 
 export function percent(part, total) {

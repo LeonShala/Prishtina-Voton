@@ -1,6 +1,6 @@
 import { percent } from "../lib/format";
 
-// Shiritat e rezultateve per nje pyetje
+// Rezultatet e nje pyetjeje: shirita te drejte, fituesi me blu
 export default function ResultBars({ options, counts }) {
   const total = counts.reduce((a, b) => a + b, 0);
   const max = Math.max(...counts, 0);
@@ -13,22 +13,19 @@ export default function ResultBars({ options, counts }) {
         const leading = total > 0 && count === max;
         return (
           <div key={option}>
-            <div className="mb-1 flex justify-between text-sm">
-              <span className={leading ? "font-semibold text-brand-900" : "text-slate-700"}>{option}</span>
-              <span className="tabular-nums text-slate-500">
-                {count} vota · {p}%
+            <div className="mb-1 flex justify-between gap-4 text-[15px]">
+              <span className={leading ? "font-bold" : ""}>{option}</span>
+              <span className="tabular-nums text-ink/70">
+                {p}% <span className="text-ink/50">({count})</span>
               </span>
             </div>
-            <div className="h-3 overflow-hidden rounded-full bg-slate-100">
-              <div
-                className={`h-full rounded-full transition-all duration-700 ${leading ? "bg-brand-600" : "bg-brand-200"}`}
-                style={{ width: `${p}%` }}
-              />
+            <div className="h-4 bg-desk">
+              <div className={`h-full transition-[width] duration-700 ${leading ? "bg-brand-700" : "bg-brand-200"}`} style={{ width: `${p}%` }} />
             </div>
           </div>
         );
       })}
-      <p className="text-xs text-slate-500">Gjithsej {total} vota</p>
+      <p className="text-sm text-ink/60">{total} {total === 1 ? "votë" : "vota"} gjithsej</p>
     </div>
   );
 }

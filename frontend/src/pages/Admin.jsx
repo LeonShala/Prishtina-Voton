@@ -5,6 +5,7 @@ import { contractError, txUrl, writeContract } from "../lib/contract";
 import { formatDate, shortAddress } from "../lib/format";
 import { Alert, Button, Card, Field, PageHeader, Spinner, TxLink, inputClass } from "../components/ui";
 import ConnectButton from "../components/ConnectButton";
+import useTitle from "../lib/useTitle";
 
 // Vlerat e paracaktuara: 2 pyetje po/jo + 1 me opsione
 const toLocalInput = (date) => {
@@ -31,6 +32,7 @@ const defaultBallot = () => ({
 });
 
 export default function Admin() {
+  useTitle("Paneli i Komunës");
   const { account, isOfficial, officialAuth, loginOfficial } = useWallet();
   const [tab, setTab] = useState("residents");
   const [authError, setAuthError] = useState("");
@@ -38,7 +40,7 @@ export default function Admin() {
   if (!account) {
     return (
       <Gate>
-        <p className="text-slate-600">Lidh portofolin e zyrtarit të komunës.</p>
+        <p className="text-ink/70">Lidh portofolin e zyrtarit të komunës.</p>
         <ConnectButton className="mt-4" />
       </Gate>
     );
@@ -53,7 +55,7 @@ export default function Admin() {
   if (!officialAuth) {
     return (
       <Gate>
-        <p className="text-slate-600">
+        <p className="text-ink/70">
           Nënshkruaj një mesazh me MetaMask që serveri ta dijë që je zyrtari. Nënshkrimi është falas dhe vlen 1 orë.
         </p>
         <Button
@@ -73,11 +75,12 @@ export default function Admin() {
 
   return (
     <>
-      <PageHeader eyebrow="Zyrtari i komunës" title="Paneli i Komunës">
+      <PageHeader title="Paneli i Komunës">
         Aprovo banorët dhe krijo votime të reja. Çdo veprim regjistrohet në blockchain.
       </PageHeader>
       <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
-        <div className="mb-6 inline-flex rounded-lg bg-white p-1 ring-1 ring-slate-200">
+        <AdminStats auth={officialAuth} refreshKey={tab} />
+        <div className="mb-8 flex gap-7">
           {[
             ["residents", "Kërkesat e banorëve"],
             ["ballot", "Krijo votim"],
@@ -85,7 +88,7 @@ export default function Admin() {
             <button
               key={key}
               onClick={() => setTab(key)}
-              className={`rounded-md px-4 py-2 text-sm font-semibold ${tab === key ? "bg-brand-700 text-white" : "text-slate-600"}`}
+              className={`border-b-[3px] px-1 pb-1 text-[15px] font-bold ${tab === key ? "border-accent-400 text-ink" : "border-transparent text-ink/60"}`}
             >
               {label}
             </button>
@@ -97,10 +100,43 @@ export default function Admin() {
   );
 }
 
+// Permbledhja lart ne panel
+function AdminStats({ auth, refreshKey }) {
+  const [stats, setStats] = useState(null);
+
+  useEffect(() => {
+    Promise.all([api.residents("pending", auth), api.residents("approved", auth), api.ballots()])
+      .then(([pending, approved, ballots]) =>
+        setStats({ pending: pending.length, approved: approved.length, ballots: ballots.length })
+      )
+      .catch(() => setStats(null));
+  }, [auth, refreshKey]);
+
+  if (!stats) return null;
+  const items = [
+    [stats.pending, stats.pending === 1 ? "kërkesë në pritje" : "kërkesa në pritje", stats.pending > 0],
+    [stats.approved, stats.approved === 1 ? "banor i verifikuar" : "banorë të verifikuar", false],
+    [stats.ballots, stats.ballots === 1 ? "votim i krijuar" : "votime të krijuara", false],
+  ];
+  return (
+    <dl className="mb-10 grid border-2 border-ink bg-paper sm:grid-cols-3">
+      {items.map(([value, label, highlight]) => (
+        <div key={label} className="border-ink p-5 [&:not(:first-child)]:border-t-2 sm:[&:not(:first-child)]:border-l-2 sm:[&:not(:first-child)]:border-t-0">
+          <dt className="sr-only">{label}</dt>
+          <dd>
+            <span className={`display text-4xl ${highlight ? "text-stamp" : "text-brand-700"}`}>{value}</span>
+            <span className="ml-3 text-ink/75">{label}</span>
+          </dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
 function Gate({ children }) {
   return (
     <>
-      <PageHeader eyebrow="Zyrtari i komunës" title="Paneli i Komunës" />
+      <PageHeader title="Paneli i Komunës" />
       <div className="mx-auto max-w-xl px-4 py-12 text-center">
         <Card>{children}</Card>
       </div>
@@ -164,7 +200,7 @@ function Residents({ auth }) {
   return (
     <Card>
       <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-        <h2 className="text-xl font-bold text-brand-900">Kërkesat e banorëve</h2>
+        <h2 className="display-medium text-xl">Kërkesat e banorëve</h2>
         <select className={`${inputClass} w-auto`} value={status} onChange={(e) => setStatus(e.target.value)}>
           <option value="pending">Në pritje</option>
           <option value="approved">Të aprovuara</option>
@@ -183,11 +219,11 @@ function Residents({ auth }) {
       {!list ? (
         <Spinner />
       ) : list.length === 0 ? (
-        <p className="py-8 text-center text-sm text-slate-500">Nuk ka kërkesa në këtë kategori.</p>
+        <p className="py-8 text-center text-sm text-ink/60">Nuk ka kërkesa në këtë kategori.</p>
       ) : (
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm">
-            <thead className="border-b border-slate-200 text-xs uppercase text-slate-500">
+            <thead className="border-b border-rule text-xs uppercase text-ink/60">
               <tr>
                 <th className="py-3 pr-4">Banori</th>
                 <th className="py-3 pr-4">Nr. personal</th>
@@ -197,19 +233,19 @@ function Residents({ auth }) {
                 {status === "pending" && <th className="py-3 text-right">Veprimi</th>}
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100">
+            <tbody className="divide-y divide-rule">
               {list.map((r) => (
                 <tr key={r._id}>
                   <td className="py-3 pr-4">
-                    <div className="font-medium text-slate-800">
+                    <div className="font-medium text-ink">
                       {r.firstName} {r.lastName}
                     </div>
-                    <div className="text-xs text-slate-500">{r.email}</div>
+                    <div className="text-xs text-ink/60">{r.email}</div>
                   </td>
                   <td className="py-3 pr-4 font-mono text-xs">{r.personalNumber}</td>
                   <td className="py-3 pr-4">{nameOf(r.neighborhoodCode)}</td>
                   <td className="py-3 pr-4 font-mono text-xs">{shortAddress(r.walletAddress)}</td>
-                  <td className="py-3 pr-4 text-xs text-slate-500">{formatDate(r.createdAt)}</td>
+                  <td className="py-3 pr-4 text-xs text-ink/60">{formatDate(r.createdAt)}</td>
                   {status === "pending" && (
                     <td className="py-3 text-right">
                       <div className="flex justify-end gap-2">
@@ -312,8 +348,8 @@ function CreateBallot({ auth }) {
 
   return (
     <Card>
-      <h2 className="text-xl font-bold text-brand-900">Krijo votim të ri</h2>
-      <p className="mt-1 text-sm text-slate-600">
+      <h2 className="display-medium text-xl">Krijo votim të ri</h2>
+      <p className="mt-1 text-sm text-ink/70">
         Pyetjet janë të parambushura: 2 pyetje po/jo dhe 1 pyetje me disa opsione.
       </p>
 
@@ -338,12 +374,12 @@ function CreateBallot({ auth }) {
 
         <div className="space-y-4">
           {form.questions.map((q, qi) => (
-            <div key={qi} className="rounded-xl border border-slate-200 bg-slate-50 p-4">
+            <div key={qi} className="border border-rule bg-desk p-4">
               <div className="flex items-center justify-between">
-                <span className="text-sm font-semibold text-slate-700">Pyetja {qi + 1}</span>
+                <span className="text-sm font-semibold text-ink">Pyetja {qi + 1}</span>
                 <div className="flex items-center gap-2">
                   <select
-                    className="rounded-md border border-slate-300 bg-white px-2 py-1 text-xs"
+                    className="border-2 border-rule bg-paper px-2 py-1 text-sm"
                     value={q.type}
                     onChange={(e) =>
                       setQuestion(qi, {

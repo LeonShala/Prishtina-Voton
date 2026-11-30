@@ -1,40 +1,44 @@
 import { STATUS_LABELS } from "../lib/format";
 
-export function PageHeader({ eyebrow, title, children }) {
+export function PageHeader({ title, children }) {
   return (
-    <div className="border-b border-slate-200 bg-white">
-      <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
-        {eyebrow && <p className="text-sm font-semibold uppercase tracking-wide text-brand-600">{eyebrow}</p>}
-        <h1 className="mt-1 text-3xl font-extrabold tracking-tight text-brand-900 sm:text-4xl">{title}</h1>
-        {children && <div className="mt-3 max-w-2xl text-slate-600">{children}</div>}
+    <div className="border-b-2 border-ink bg-paper">
+      <div className="mx-auto max-w-6xl px-4 pb-8 pt-12 sm:px-6">
+        <h1 className="display max-w-4xl text-4xl text-ink sm:text-5xl">{title}</h1>
+        {children && <div className="mt-4 max-w-2xl text-ink/75">{children}</div>}
       </div>
     </div>
   );
 }
 
 export function Card({ className = "", children }) {
-  return <div className={`rounded-2xl border border-slate-200 bg-white p-6 shadow-sm ${className}`}>{children}</div>;
+  return <div className={`border border-rule bg-paper p-6 ${className}`}>{children}</div>;
 }
 
 export function StatusBadge({ status }) {
   const s = STATUS_LABELS[status];
-  return <span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${s.className}`}>{s.text}</span>;
+  return (
+    <span className={`inline-flex items-center gap-1.5 text-sm font-bold ${s.className}`}>
+      <span className={`h-2.5 w-2.5 ${s.dot}`} />
+      {s.text}
+    </span>
+  );
 }
 
 export function Alert({ type = "info", children }) {
   const styles = {
-    info: "border-brand-200 bg-brand-50 text-brand-800",
-    success: "border-emerald-200 bg-emerald-50 text-emerald-800",
-    error: "border-red-200 bg-red-50 text-red-700",
-    warning: "border-amber-200 bg-amber-50 text-amber-800",
+    info: "border-brand-700 text-brand-900",
+    success: "border-emerald-700 text-emerald-900",
+    error: "border-red-700 text-red-800",
+    warning: "border-accent-500 text-ink",
   };
-  return <div className={`rounded-xl border px-4 py-3 text-sm ${styles[type]}`}>{children}</div>;
+  return <div className={`border-l-4 bg-paper px-4 py-3 text-[15px] ${styles[type]}`}>{children}</div>;
 }
 
 export function Spinner({ label = "Duke u ngarkuar…" }) {
   return (
-    <div className="flex items-center gap-3 py-10 text-slate-500">
-      <span className="h-5 w-5 animate-spin rounded-full border-2 border-brand-200 border-t-brand-600" />
+    <div className="flex items-center gap-3 py-10 text-ink/60" role="status">
+      <span className="h-4 w-4 animate-spin border-2 border-brand-200 border-t-brand-700" />
       {label}
     </div>
   );
@@ -42,15 +46,15 @@ export function Spinner({ label = "Duke u ngarkuar…" }) {
 
 export function Button({ variant = "primary", className = "", ...props }) {
   const styles = {
-    primary: "bg-brand-700 text-white hover:bg-brand-800",
-    accent: "bg-accent-400 text-brand-900 hover:bg-accent-500",
-    outline: "border border-slate-300 bg-white text-slate-700 hover:bg-slate-50",
-    danger: "border border-red-200 bg-white text-red-600 hover:bg-red-50",
+    primary: "bg-brand-700 text-white hover:bg-brand-900",
+    accent: "bg-accent-400 text-ink hover:bg-accent-500",
+    outline: "border-2 border-ink bg-paper text-ink hover:bg-desk",
+    danger: "border-2 border-red-700 bg-paper text-red-700 hover:bg-red-50",
   };
   return (
     <button
       {...props}
-      className={`inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-semibold shadow-sm transition disabled:cursor-not-allowed disabled:opacity-60 ${styles[variant]} ${className}`}
+      className={`inline-flex items-center justify-center gap-2 rounded-[3px] px-5 py-2.5 text-[15px] font-bold transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${styles[variant]} ${className}`}
     />
   );
 }
@@ -59,23 +63,23 @@ export function TxLink({ hash, url }) {
   if (!hash) return null;
   const short = `${hash.slice(0, 10)}…${hash.slice(-8)}`;
   return url ? (
-    <a href={url} target="_blank" rel="noreferrer" className="font-mono text-brand-700 underline">
+    <a href={url} target="_blank" rel="noreferrer" className="font-mono text-sm text-brand-700 underline">
       {short}
     </a>
   ) : (
-    <span className="font-mono">{short}</span>
+    <span className="font-mono text-sm">{short}</span>
   );
 }
 
 export const inputClass =
-  "w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm shadow-sm outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-100";
+  "w-full rounded-[3px] border-2 border-rule bg-paper px-3 py-2.5 text-[15px] outline-none focus:border-brand-700";
 
 export function Field({ label, hint, children }) {
   return (
     <label className="block">
-      <span className="mb-1.5 block text-sm font-medium text-slate-700">{label}</span>
+      <span className="mb-1.5 block text-[15px] font-bold">{label}</span>
       {children}
-      {hint && <span className="mt-1 block text-xs text-slate-500">{hint}</span>}
+      {hint && <span className="mt-1 block text-sm text-ink/60">{hint}</span>}
     </label>
   );
 }

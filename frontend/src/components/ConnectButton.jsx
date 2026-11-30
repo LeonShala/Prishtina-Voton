@@ -10,7 +10,7 @@ export default function ConnectButton({ className = "" }) {
         href="https://metamask.io/download/"
         target="_blank"
         rel="noreferrer"
-        className={`rounded-lg border border-brand-200 px-4 py-2 text-sm font-semibold text-brand-700 hover:bg-brand-50 ${className}`}
+        className={`inline-flex rounded-[3px] border-2 border-ink px-4 py-2 text-[15px] font-bold text-ink hover:bg-desk ${className}`}
       >
         Instalo MetaMask
       </a>
@@ -19,10 +19,9 @@ export default function ConnectButton({ className = "" }) {
 
   if (account) {
     return (
-      <span className={`inline-flex items-center gap-2 rounded-lg bg-brand-50 px-3 py-2 text-sm font-medium text-brand-800 ${className}`}>
-        <span className="h-2 w-2 rounded-full bg-emerald-500" />
-        {shortAddress(account)}
-        {isOfficial && <span className="rounded bg-accent-400 px-1.5 py-0.5 text-xs font-bold text-brand-900">Zyrtar</span>}
+      <span className={`inline-flex items-center gap-2 text-[15px] ${className}`}>
+        {isOfficial && <span className="bg-accent-400 px-2 py-0.5 text-sm font-bold text-ink">Zyrtar</span>}
+        <span className="font-mono text-sm text-ink/80">{shortAddress(account)}</span>
       </span>
     );
   }
@@ -31,7 +30,7 @@ export default function ConnectButton({ className = "" }) {
     <button
       onClick={connect}
       disabled={connecting}
-      className={`rounded-lg bg-brand-700 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-brand-800 disabled:opacity-60 ${className}`}
+      className={`inline-flex rounded-[3px] bg-brand-700 px-4 py-2 text-[15px] font-bold text-white hover:bg-brand-900 disabled:opacity-60 ${className}`}
     >
       {connecting ? "Duke u lidhur…" : "Lidh portofolin"}
     </button>
