@@ -9,7 +9,8 @@
     "dev": "nodemon server.js",
     "seed": "node scripts/seed.js",
     "export": "node scripts/export.js",
-    "sync": "node scripts/sync.js"
+    "sync": "node scripts/sync.js",
+    "demo": "node scripts/demo.js"
   },
   "dependencies": {
     "cors": "^2.8.5",
